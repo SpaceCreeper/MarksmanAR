@@ -10,7 +10,7 @@ public class ShootingController : MonoBehaviour
     [SerializeField] private float holeSurfaceOffset = 0.001f;
 
     [SerializeField] private int startingAmmo = 8;
-    public int currentAmmo { get; private set; }
+    public static int currentAmmo { get; private set; }
 
     void Start()
     {
@@ -46,7 +46,7 @@ public class ShootingController : MonoBehaviour
     {
         if (currentAmmo <= 0)
         {
-            Reload();
+            // Reload();
             return;
         }
 
