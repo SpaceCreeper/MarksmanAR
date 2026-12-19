@@ -11,7 +11,10 @@ public class ShootingController : MonoBehaviour
     [SerializeField] private GameObject bulletHolePrefab;
     [SerializeField] private float holeSurfaceOffset = 0.001f;
 
-    [SerializeField] private int startingAmmo = 8;
+    [SerializeField] private int chamberSize = 8;
+    [SerializeField] private int totalAmmo = 16;
+    [SerializeField] private int startingAmmo = 0;
+    public static int reserveAmmo { get; private set; }
     public static int currentAmmo { get; private set; }
 
     [SerializeField] private AudioClip[] shotSounds;
@@ -19,7 +22,8 @@ public class ShootingController : MonoBehaviour
 
     void Start()
     {
-        currentAmmo = startingAmmo;
+        currentAmmo = 0;
+        reserveAmmo = Mathf.Max(0, totalAmmo);
     }
 
     private void Update()
@@ -28,6 +32,11 @@ public class ShootingController : MonoBehaviour
         if (!TryGetTapPosition(out tapPosition)) return;
         
         FireAtScreenPosition(tapPosition);
+
+        if (currentAmmo <= 0 && reserveAmmo <= 0)
+        {
+            GameManager.Instance.DisplayPanel();
+        }
     }
 
     /*
@@ -98,11 +107,22 @@ public class ShootingController : MonoBehaviour
         int totalScore = ScoreManager.Instance != null ? ScoreManager.currentScore : 0;
         Debug.Log("Hit " + hitName + " (+" + points + " pts). Total: " + totalScore + " | Ammo: " + currentAmmo);
     }
-
+    
     public void Reload()
     {
-        currentAmmo = startingAmmo;
-        AudioManager.Instance.PlaySound(reloadSound);
+        if (reserveAmmo <= 0 || currentAmmo >= chamberSize) return;
+
+        int needed = chamberSize - currentAmmo;
+        int loaded = Mathf.Min(needed, reserveAmmo);
+
+        currentAmmo += loaded;
+        reserveAmmo -= loaded;
+
         Debug.Log("Reloaded! Ammo: " + currentAmmo);
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlaySound(reloadSound);
+        }
     }
 }

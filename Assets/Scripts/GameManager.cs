@@ -1,11 +1,15 @@
+using System;
+using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    public static GameManager Instance;
-    [SerializeField] private string playSceneName;
+    public static GameManager Instance {get; private set;}
+
+    [SerializeField] private string menuSceneName;
+    [SerializeField] private GameObject finishPanel;
 
     void Awake()
     {
@@ -20,7 +24,7 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        finishPanel.SetActive(false);
     }
 
     // Update is called once per frame
@@ -29,17 +33,13 @@ public class GameManager : MonoBehaviour
         
     }
 
-    public void Play()
+    public void DisplayPanel()
     {
-        SceneManager.LoadScene(playSceneName);
+        finishPanel.SetActive(true);
     }
 
-    public void Quit()
+    public void ReturnToMainMenu()
     {
-        #if UNITY_EDITOR
-            EditorApplication.isPlaying = false;
-        #else
-            Application.Quit();
-        #endif
+        SceneManager.LoadScene(menuSceneName);
     }
 }
