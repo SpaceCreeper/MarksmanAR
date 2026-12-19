@@ -3,7 +3,7 @@ using UnityEngine;
 public class ScoreManager : MonoBehaviour
 {
     public static ScoreManager Instance { get; private set; }
-    public int currentScore { get; private set; }
+    public static int currentScore { get; private set; }
 
     void Awake()
     {

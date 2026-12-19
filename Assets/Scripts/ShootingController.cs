@@ -1,3 +1,5 @@
+using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -44,72 +46,53 @@ public class ShootingController : MonoBehaviour
 
     private void FireAtScreenPosition(Vector2 screenPosition)
     {
-        if (currentAmmo <= 0)
-        {
-            // Reload();
-            return;
-        }
+        if (currentAmmo <= 0) return;
 
         currentAmmo -= 1;
 
         Ray ray = arCamera.ScreenPointToRay(screenPosition);
-        RaycastHit[] hits = Physics.RaycastAll(ray, maxShootDistance, targetLayerMask);
+        Debug.DrawRay(ray.origin, ray.direction * maxShootDistance, Color.red, 3f);
 
-        string bestZoneName = null;
-        int bestPoints = 0;
-        RaycastHit bestHit = default;
+        if (!Physics.Raycast(ray, out RaycastHit hit, maxShootDistance, targetLayerMask)) return;
+        
+        string hitName = hit.collider.gameObject.name;
+        int points = 0;
 
-        foreach (RaycastHit hit in hits)
+        if (!hitName.StartsWith("0pt Bounds"))
         {
-            int zonePoints = 0;
-            switch (hit.collider.gameObject.name)
+            switch (hitName)
             {
                 case "5pt Bounds":
-                    zonePoints = 5;
+                    points = 5;
                     break;
                 case "3pt Bounds":
-                    zonePoints = 3;
+                    points = 3;
                     break;
                 default:
-                    continue;
+                    return;
             }
-
-            if (zonePoints > bestPoints)
-            {
-                bestPoints = zonePoints;
-                bestZoneName = hit.collider.gameObject.name;
-                bestHit = hit;
-            }
-
-            // Draw the shot ray (red) and the surface normal at the hit point (cyan)
-            Debug.DrawRay(ray.origin, ray.direction * maxShootDistance, Color.red, 3f);
-            Debug.DrawRay(bestHit.point, bestHit.normal * 0.25f, Color.cyan, 3f);
         }
 
-        if (bestPoints > 0)
+        Debug.DrawRay(hit.point, hit.normal * 0.25f, Color.cyan, 3f);
+        
+        if (bulletHolePrefab != null)
         {
-            if (ScoreManager.Instance != null)
-            {
-                ScoreManager.Instance.Add(bestPoints);
-            }
+            Vector3 spawnPos = hit.point + (hit.normal * holeSurfaceOffset);
+            Quaternion spawnRot = Quaternion.LookRotation(-hit.normal);
 
-            if (bulletHolePrefab != null)
-            {
-                Vector3 spawnPos = bestHit.point + (bestHit.normal * holeSurfaceOffset); // May not need offset
-                Quaternion spawnRot = Quaternion.LookRotation(-bestHit.normal);
-                GameObject hole = Instantiate(bulletHolePrefab, spawnPos, spawnRot);
-                hole.transform.SetParent(bestHit.collider.transform, true);
+            GameObject hole = Instantiate(bulletHolePrefab, spawnPos, spawnRot);
+            hole.transform.SetParent(hit.collider.transform, true);
 
-                Debug.DrawRay(hole.transform.position, hole.transform.forward * 0.2f, Color.yellow, 3f);
-            }
-
-            int totalScore = ScoreManager.Instance != null ? ScoreManager.Instance.currentScore : 0;
-            Debug.Log("Hit " + bestZoneName + " (+" + bestPoints + " pts). Total: " + totalScore + " | Ammo: " + currentAmmo);
-            return;
+            Debug.DrawRay(hole.transform.position, hole.transform.forward * 0.2f, Color.yellow, 3f);
         }
 
-        // int missTotal = ScoreManager.Instance != null ? ScoreManager.Instance.currentScore : 0;
-        // Debug.Log("Miss. Total: " + missTotal + " | Ammo: " + currentAmmo);
+        if (points > 0 && ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.Add(points);
+        }
+
+        int totalScore = ScoreManager.Instance != null ? ScoreManager.currentScore : 0;
+        Debug.Log("Hit " + hitName + " (+" + points + " pts). Total: " + totalScore + " | Ammo: " + currentAmmo);
     }
 
     public void Reload()

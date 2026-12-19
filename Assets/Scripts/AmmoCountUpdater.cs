@@ -14,6 +14,8 @@ public class AmmoCountUpdater : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        counter.text = ShootingController.currentAmmo.ToString();
+        int currentAmmoCount = ShootingController.currentAmmo;
+        counter.text = $"{currentAmmoCount:D2}";
+        counter.color = currentAmmoCount <= 0 ? Color.softRed : Color.white;
     }
 }
