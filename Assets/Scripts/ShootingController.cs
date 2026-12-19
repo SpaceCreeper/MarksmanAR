@@ -14,6 +14,9 @@ public class ShootingController : MonoBehaviour
     [SerializeField] private int startingAmmo = 8;
     public static int currentAmmo { get; private set; }
 
+    [SerializeField] private AudioClip[] shotSounds;
+    [SerializeField] private AudioClip reloadSound;
+
     void Start()
     {
         currentAmmo = startingAmmo;
@@ -49,6 +52,7 @@ public class ShootingController : MonoBehaviour
         if (currentAmmo <= 0) return;
 
         currentAmmo -= 1;
+        AudioManager.Instance.PlayRandomSound(shotSounds);
 
         Ray ray = arCamera.ScreenPointToRay(screenPosition);
         Debug.DrawRay(ray.origin, ray.direction * maxShootDistance, Color.red, 3f);
@@ -98,6 +102,7 @@ public class ShootingController : MonoBehaviour
     public void Reload()
     {
         currentAmmo = startingAmmo;
+        AudioManager.Instance.PlaySound(reloadSound);
         Debug.Log("Reloaded! Ammo: " + currentAmmo);
     }
 }
